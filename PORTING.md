@@ -41,6 +41,11 @@ separate crates.
 - **Metal shaders compile at launch** (`runtime_shaders`) so CI needs no Metal toolchain download.
 - **No scene manifest.** The app uses the classic app delegate and one `UIWindow`.
 
+- **CI runs on `macos-15-intel`.** GitHub's Apple Silicon macOS runners were short of capacity and
+  dropped queued jobs after 15 minutes ("not acquired by Runner of type hosted"). An Intel host
+  cross-compiles the arm64 iPhone binary fine, and the simulator job builds `x86_64-apple-ios`
+  to match the Intel simulator.
+
 ## cfg gates
 
 None outside `crates/ios` and `gpui_ios`, which compile to nothing off iOS.

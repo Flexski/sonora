@@ -24,7 +24,10 @@ env:
 jobs:
   device:
     name: device .ipa
-    runs-on: macos-15
+    # GitHub's Apple Silicon runners were short of capacity and dropped queued jobs. An Intel host
+    # builds the arm64 iPhone binary just as well, since the build only cross-compiles.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -51,24 +54,26 @@ jobs:
 
   simulator:
     name: simulator smoke test
-    runs-on: macos-15
+    # Intel host, so the simulator is an x86_64 one and the app is built for x86_64-apple-ios.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
       - name: rust toolchain
         run: |
           rustup toolchain install
-          rustup target add aarch64-apple-ios-sim
+          rustup target add x86_64-apple-ios
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ios-sim
 
       - name: build
-        run: cargo build --locked --package sonora-ios --target aarch64-apple-ios-sim
+        run: cargo build --locked --package sonora-ios --target x86_64-apple-ios
 
       - name: package
-        run: scripts/ios-package.sh target/aarch64-apple-ios-sim/debug/sonora-ios dist
+        run: scripts/ios-package.sh target/x86_64-apple-ios/debug/sonora-ios dist
 
       - name: boot a simulator, install, launch and take a screenshot
         run: |
