@@ -1,0 +1,94 @@
+name: ios
+
+# Builds the iOS app on a Mac runner. Nothing here touches the desktop builds, and nothing here
+# signs: the .ipa is unsigned, and you sign it yourself with Sideloadly or SideStore.
+on:
+  push:
+    branches: [ios-port]
+    paths:
+      - crates/ios/**
+      - packaging/ios/**
+      - scripts/ios-package.sh
+      - .github/workflows/ios.yml
+      - Cargo.toml
+      - Cargo.lock
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  device:
+    name: device .ipa
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ios-device
+
+      - name: build
+        run: cargo build --release --locked --package sonora-ios --target aarch64-apple-ios
+
+      - name: package
+        run: scripts/ios-package.sh target/aarch64-apple-ios/release/sonora-ios dist --ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Sonora-unsigned-ipa
+          path: dist/Sonora.ipa
+          if-no-files-found: error
+
+  simulator:
+    name: simulator smoke test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ios-sim
+
+      - name: build
+        run: cargo build --locked --package sonora-ios --target aarch64-apple-ios-sim
+
+      - name: package
+        run: scripts/ios-package.sh target/aarch64-apple-ios-sim/debug/sonora-ios dist
+
+      - name: boot a simulator, install, launch and take a screenshot
+        run: |
+          set -euo pipefail
+          runtime=$(xcrun simctl list runtimes available -j | python3 -c \
+            'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS"]; print(r[-1]["identifier"])')
+          udid=$(xcrun simctl create sonora-ci "com.apple.CoreSimulator.SimDeviceType.iPhone-16" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" dist/Payload/Sonora.app
+          xcrun simctl launch --console-pty "$udid" app.sonora.ios > launch.log 2>&1 &
+          sleep 8
+          xcrun simctl io "$udid" screenshot simulator.png
+          xcrun simctl listapps "$udid" | grep -q app.sonora.ios
+          cat launch.log || true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: simulator-screenshot
+          path: |
+            simulator.png
+            launch.log
+          if-no-files-found: warn
