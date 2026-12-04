@@ -8,8 +8,8 @@ separate crates.
 
 | Milestone | State |
 | --- | --- |
-| M0 toolchain and CI | workflow written, first macOS run pending |
-| M1 static GPUI window | backend written and type-checked for iOS, not yet run |
+| M0 toolchain and CI | done: CI builds an unsigned `.ipa` (run 47323925658) |
+| M1 static GPUI window | simulator: ran and drew (x86_64 simulator in CI). iPhone: not yet tried |
 | M2 core crates compile for iOS | not started |
 | M3 home screen | not started |
 | M4 local playback, background audio, lock screen | not started |
@@ -52,6 +52,11 @@ None outside `crates/ios` and `gpui_ios`, which compile to nothing off iOS.
 
 ## Known gaps
 
+- **What has actually run.** In CI, on an Intel Mac runner, the app launched on an iPhone 16
+  x86_64 simulator, stayed running for 20 seconds, and its screenshot held the background
+  (95.8%), the button (1.3%) and white text pixels. Nothing was tapped, because `simctl` cannot
+  tap, and nothing has been installed on a real iPhone or run on arm64 hardware. The device
+  `.ipa` compiled and packaged but has never been signed or installed.
 - `gpui_ios` does not implement yet: the on-screen keyboard and text input (`UIKeyInput`), the
   clipboard, the Files document picker, alerts (`prompt`), keyboard insets, the ProMotion
   frame-rate range, and external displays.
