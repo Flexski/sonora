@@ -79,13 +79,19 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" dist/Payload/Sonora.app
-          xcrun simctl launch --console-pty "$udid" app.sonora.ios > launch.log 2>&1 &
-          sleep 8
-          xcrun simctl io "$udid" screenshot simulator.png
           xcrun simctl listapps "$udid" | grep -q app.sonora.ios
+          xcrun simctl launch --console-pty "$udid" app.sonora.ios > launch.log 2>&1 &
+          sleep 20
+          echo "--- launch log"
           cat launch.log || true
+          echo "--- is the app still running?"
+          xcrun simctl spawn "$udid" launchctl list | grep app.sonora.ios || { echo "the app is not running"; exit 1; }
+          xcrun simctl io "$udid" screenshot simulator.png
+          echo "--- screenshot check"
+          python3 scripts/png-colors.py simulator.png
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: simulator-screenshot
           path: |

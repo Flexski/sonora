@@ -74,8 +74,8 @@ fastrand = "2.5"
 futures = "0.3"
 gethostname = "1.1"
 fluent-bundle = "0.16"
-gpui = { git = "https://github.com/Flexski/gpui", rev = "4ce1ad6ce8be01c3435fab35b9736dbc124a6f1b" }
-gpui_platform = { git = "https://github.com/Flexski/gpui", rev = "4ce1ad6ce8be01c3435fab35b9736dbc124a6f1b", features = [
+gpui = { git = "https://github.com/Flexski/gpui", rev = "f4cfc3a2351ca46fde3642343248ab84ba3c57da" }
+gpui_platform = { git = "https://github.com/Flexski/gpui", rev = "f4cfc3a2351ca46fde3642343248ab84ba3c57da", features = [
     "font-kit",
     "wayland",
     "x11",
