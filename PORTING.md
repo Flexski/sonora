@@ -8,8 +8,8 @@ separate crates.
 
 | Milestone | State |
 | --- | --- |
-| M0 toolchain and CI | in progress: a UIKit shell builds an unsigned `.ipa` in CI |
-| M1 static GPUI window | not started |
+| M0 toolchain and CI | workflow written, first macOS run pending |
+| M1 static GPUI window | backend written and type-checked for iOS, not yet run |
 | M2 core crates compile for iOS | not started |
 | M3 home screen | not started |
 | M4 local playback, background audio, lock screen | not started |
@@ -27,12 +27,29 @@ separate crates.
   `cargo check -p sonora-ios --target aarch64-apple-ios`. Anything that links, compiles Metal
   shaders or needs the iOS SDK builds only on the macOS runner.
 
+- **The GPUI iOS backend is a new crate, `gpui_ios`, in the `Flexski/gpui` fork** (branch
+  `ios-backend`). It builds on `gpui_apple` (Metal renderer, text system, dispatcher, Keychain),
+  which the fork already shared between macOS and iOS. Sonora's root `Cargo.toml` pins the fork
+  at that rev. The commit sits on top of `sonorahq/gpui` 7975424 and only adds files, so the
+  desktop backends are unchanged.
+- **Touch handling is GPUI's own.** The window sends raw `PlatformInput::Touch` events and GPUI's
+  core turns them into taps (synthesised mouse down and up), pan scrolls with momentum, long
+  presses and touch drags. No touch-to-mouse mapping is written in the backend.
+- **Frame pacing is a plain `CADisplayLink`**, paused while the app is not in the foreground
+  (iOS terminates apps that submit GPU work from the background). `CAMetalDisplayLink`, which
+  `gpui_apple` also offers, is a later optimisation.
+- **Metal shaders compile at launch** (`runtime_shaders`) so CI needs no Metal toolchain download.
+- **No scene manifest.** The app uses the classic app delegate and one `UIWindow`.
+
 ## cfg gates
 
-None outside `crates/ios` yet.
+None outside `crates/ios` and `gpui_ios`, which compile to nothing off iOS.
 
 ## Known gaps
 
+- `gpui_ios` does not implement yet: the on-screen keyboard and text input (`UIKeyInput`), the
+  clipboard, the Files document picker, alerts (`prompt`), keyboard insets, the ProMotion
+  frame-rate range, and external displays.
 - Nothing has been run on a simulator or a device yet. Compiled-only claims are marked as such.
 - `gpui_apple`'s `build.rs` gates on the host OS, not the target, so a Linux host cannot
   cross-check it. The macOS runner is the check.

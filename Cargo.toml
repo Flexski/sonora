@@ -74,8 +74,8 @@ fastrand = "2.5"
 futures = "0.3"
 gethostname = "1.1"
 fluent-bundle = "0.16"
-gpui = { git = "https://github.com/sonorahq/gpui", rev = "7975424ce706366d51f3c93e9212fdcb243f9a61" }
-gpui_platform = { git = "https://github.com/sonorahq/gpui", rev = "7975424ce706366d51f3c93e9212fdcb243f9a61", features = [
+gpui = { git = "https://github.com/Flexski/gpui", rev = "4ce1ad6ce8be01c3435fab35b9736dbc124a6f1b" }
+gpui_platform = { git = "https://github.com/Flexski/gpui", rev = "4ce1ad6ce8be01c3435fab35b9736dbc124a6f1b", features = [
     "font-kit",
     "wayland",
     "x11",
@@ -144,34 +144,6 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
     "std",
 ] }
 objc2-core-audio = "0.3"
-objc2-ui-kit = { version = "0.3", default-features = false, features = [
-    "std",
-    "UIApplication",
-    "UIColor",
-    "UIEvent",
-    "UIGeometry",
-    "UILabel",
-    "UIResponder",
-    "UIScene",
-    "UISceneDefinitions",
-    "UIScreen",
-    "UITouch",
-    "UIView",
-    "UIViewController",
-    "UIWindow",
-    "UIWindowScene",
-    "UIFont",
-    "UIAppearance",
-    "UIControl",
-    "UIButton",
-    "UIGestureRecognizer",
-    "UITapGestureRecognizer",
-    "UILabel",
-    "NSText",
-    "NSParagraphStyle",
-    "objc2-core-foundation",
-    "objc2-core-graphics",
-] }
 objc2-web-kit = { version = "0.3", default-features = false, features = [
     "std",
     "block2",
